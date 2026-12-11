@@ -331,24 +331,14 @@ void SHA1_Init(SHA_CTX* context) {
 
 /* Unrolled SHA-1 round macros: */
 
-#if BYTE_ORDER == LITTLE_ENDIAN
-
 #define ROUND1_0_TO_15(a,b,c,d,e)				\
-	REVERSE32(*data++, W1[j]);				\
+	(W1[j] = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |\
+	         ((uint32_t)data[2] << 8) | (uint32_t)data[3], data += 4);	\
 	(e) = ROTL32(5, (a)) + Ch((b), (c), (d)) + (e) +	\
 	     K1_0_TO_19 + W1[j];	\
 	(b) = ROTL32(30, (b));		\
 	j++;
 
-#else /* BYTE_ORDER == LITTLE_ENDIAN */
-
-#define ROUND1_0_TO_15(a,b,c,d,e)				\
-	(e) = ROTL32(5, (a)) + Ch((b), (c), (d)) + (e) +	\
-	     K1_0_TO_19 + ( W1[j] = *data++ );		\
-	(b) = ROTL32(30, (b));	\
-	j++;
-
-#endif /* BYTE_ORDER == LITTLE_ENDIAN */
 
 #define ROUND1_16_TO_19(a,b,c,d,e)	\
 	T1 = W1[(j+13)&0x0f] ^ W1[(j+8)&0x0f] ^ W1[(j+2)&0x0f] ^ W1[j&0x0f];	\
@@ -374,12 +364,11 @@ void SHA1_Init(SHA_CTX* context) {
 	(b) = ROTL32(30, b);	\
 	j++;
 
-static void SHA1_Internal_Transform(SHA_CTX* context, const uint32_t* data) {
+static void SHA1_Internal_Transform(SHA_CTX* context, const uint8_t *data) {
 	uint32_t	a, b, c, d, e;
-	uint32_t	T1, *W1;
+	uint32_t	T1, W1[16];
 	int		j;
 
-	W1 = (uint32_t*)context->s1.buffer;
 
 	/* Initialize registers with the prev. intermediate value */
 	a = context->s1.state[0];
@@ -493,12 +482,11 @@ static void SHA1_Internal_Transform(SHA_CTX* context, const uint32_t* data) {
 
 #else  /* SHA2_UNROLL_TRANSFORM */
 
-static void SHA1_Internal_Transform(SHA_CTX* context, const uint32_t* data) {
+static void SHA1_Internal_Transform(SHA_CTX* context, const uint8_t *data) {
 	uint32_t	a, b, c, d, e;
-	uint32_t	T1, *W1;
+	uint32_t	T1, W1[16];
 	int		j;
 
-	W1 = (uint32_t*)context->s1.buffer;
 
 	/* Initialize registers with the prev. intermediate value */
 	a = context->s1.state[0];
@@ -508,13 +496,11 @@ static void SHA1_Internal_Transform(SHA_CTX* context, const uint32_t* data) {
 	e = context->s1.state[4];
 	j = 0;
 	do {
-#if BYTE_ORDER == LITTLE_ENDIAN
 		/* Copy data while converting to host byte order */
-		REVERSE32(*data++, W1[j]);
+		W1[j] = ((uint32_t)data[0] << 24) | ((uint32_t)data[1] << 16) |
+		        ((uint32_t)data[2] << 8) | (uint32_t)data[3];
+		data += 4;
 		T1 = ROTL32(5, a) + Ch(b, c, d) + e + K1_0_TO_19 + W1[j];
-#else /* BYTE_ORDER == LITTLE_ENDIAN */
-		T1 = ROTL32(5, a) + Ch(b, c, d) + e + K1_0_TO_19 + (W1[j] = *data++);
-#endif /* BYTE_ORDER == LITTLE_ENDIAN */
 		e = d;
 		d = c;
 		c = ROTL32(30, b);
@@ -602,7 +588,7 @@ void SHA1_Update(SHA_CTX* context, const uint8_t *data, size_t len) {
 			context->s1.bitcount += freespace << 3;
 			len -= freespace;
 			data += freespace;
-			SHA1_Internal_Transform(context, (uint32_t*)context->s1.buffer);
+			SHA1_Internal_Transform(context, context->s1.buffer);
 		} else {
 			/* The buffer is not yet full */
 			MEMCPY_BCOPY(&context->s1.buffer[usedspace], data, len);
@@ -614,7 +600,7 @@ void SHA1_Update(SHA_CTX* context, const uint8_t *data, size_t len) {
 	}
 	while (len >= 64) {
 		/* Process as many complete blocks as we can */
-		SHA1_Internal_Transform(context, (uint32_t*)data);
+		SHA1_Internal_Transform(context, data);
 		context->s1.bitcount += 512;
 		len -= 64;
 		data += 64;
@@ -629,7 +615,7 @@ void SHA1_Update(SHA_CTX* context, const uint8_t *data, size_t len) {
 }
 
 void SHA1_Final(uint8_t digest[], SHA_CTX* context) {
-	uint32_t	*d = (uint32_t*)digest;
+	uint8_t	*d = digest;
 	size_t	usedspace;
 
 	/* Sanity check: */
@@ -663,7 +649,7 @@ void SHA1_Final(uint8_t digest[], SHA_CTX* context) {
 				MEMSET_BZERO(&context->s1.buffer[usedspace], 64 - usedspace);
 			}
 			/* Do second-to-last transform: */
-			SHA1_Internal_Transform(context, (uint32_t*)context->s1.buffer);
+			SHA1_Internal_Transform(context, context->s1.buffer);
 
 			/* And set-up for the last transform: */
 			MEMSET_BZERO(context->s1.buffer, 56);
@@ -672,28 +658,28 @@ void SHA1_Final(uint8_t digest[], SHA_CTX* context) {
 		//usedspace = 0;
 	}
 	/* Set the bit count: */
-#if BYTE_ORDER == LITTLE_ENDIAN
-	/* Convert FROM host byte order */
-	REVERSE64(context->s1.bitcount,context->s1.bitcount);
-#endif
-	*(uint64_t*)&context->s1.buffer[56] = context->s1.bitcount;
+	{
+		/* Store the bit count in big-endian byte order */
+		uint64_t	bc = context->s1.bitcount;
+		int		k;
+		for (k = 0; k < 8; k++)
+			context->s1.buffer[56 + k] = (uint8_t)(bc >> (56 - 8 * k));
+	}
 
 	/* Final transform: */
-	SHA1_Internal_Transform(context, (uint32_t*)context->s1.buffer);
+	SHA1_Internal_Transform(context, context->s1.buffer);
 
-	/* Save the hash data for output: */
-#if BYTE_ORDER == LITTLE_ENDIAN
+	/* Save the hash data for output (big-endian byte order): */
 	{
-		/* Convert TO host byte order */
 		int	j;
 		for (j = 0; j < (SHA1_DIGEST_LENGTH >> 2); j++) {
-			REVERSE32(context->s1.state[j],context->s1.state[j]);
-			*d++ = context->s1.state[j];
+			uint32_t	s = context->s1.state[j];
+			*d++ = (uint8_t)(s >> 24);
+			*d++ = (uint8_t)(s >> 16);
+			*d++ = (uint8_t)(s >> 8);
+			*d++ = (uint8_t)(s);
 		}
 	}
-#else
-	MEMCPY_BCOPY(d, context->s1.state, SHA1_DIGEST_LENGTH);
-#endif
 
 	/* Clean up: */
 	MEMSET_BZERO(context, sizeof(SHA_CTX));

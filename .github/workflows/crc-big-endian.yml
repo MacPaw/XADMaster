@@ -30,7 +30,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
@@ -42,12 +42,12 @@ jobs:
           docker run --rm --platform linux/s390x \
             -v "$GITHUB_WORKSPACE:/work" \
             -w /work \
-            debian:bookworm-slim \
+            debian:trixie-slim \
             bash -lc '
               set -eux
               apt-get update
-              apt-get install -y --no-install-recommends gcc gobjc libgnustep-base-dev libobjc-12-dev
-              OBJCFLAGS="-std=gnu99 -I. -I/usr/include/GNUstep -fconstant-string-class=NSConstantString"
+              apt-get install -y --no-install-recommends gcc gobjc libgnustep-base-dev libobjc-14-dev
+              OBJCFLAGS="-std=gnu99 -I. -I/usr/include/GNUstep -I/usr/include/$(gcc -dumpmachine)/GNUstep -fconstant-string-class=NSConstantString"
               LDFLAGS="-lgnustep-base -lobjc"
               gcc $OBJCFLAGS -c CRC.m -o CRC.o
               gcc $OBJCFLAGS -c Tests/CRCFastRegression.m -o CRCFastRegression.o

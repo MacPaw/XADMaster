@@ -291,8 +291,8 @@ separators:(const char *)pathseparators
 	[self _addPathComponentsToArray:components encodingName:encoding];
 
 	// If there are no . or .. components, there is no need to do any further work.
-	if([components indexOfObject:@"."]!=NSNotFound&&
-	[components indexOfObject:@".."]!=NSNotFound) return components;
+	if([components indexOfObject:@"."]==NSNotFound&&
+	[components indexOfObject:@".."]==NSNotFound) return components;
 
 	// Drop . anywhere in the path
 	for(int i=0;i<[components count];)

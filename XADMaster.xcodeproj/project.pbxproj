@@ -1419,6 +1419,7 @@
 		73A91A542ADC64DE0059C423 /* StuffitTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 73A91A4F2ADC64DE0059C423 /* StuffitTests.m */; };
 		73A91A562ADC64EB0059C423 /* StuffitFixtures in Resources */ = {isa = PBXBuildFile; fileRef = 73A91A552ADC64EB0059C423 /* StuffitFixtures */; };
 		73B1C2012B4A100100ABCDEF /* XADRegexTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 73B1C2002B4A100100ABCDEF /* XADRegexTests.m */; };
+		73B1C2032B4A100200ABCDEF /* XADPathTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 73B1C2022B4A100200ABCDEF /* XADPathTests.m */; };
 		73DA3468206B6BF1006ADB42 /* XADPlatformOSXTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 73DA3467206B6BF1006ADB42 /* XADPlatformOSXTests.m */; };
 		73DA346A206B6BF1006ADB42 /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 8DC2EF5B0486A6940098B216 /* XADMaster.framework */; };
 		73F0AA6402D14A5300A1B2C3 /* EndianConversionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 73F0AA6302D14A5300A1B2C3 /* EndianConversionTests.m */; };
@@ -2151,6 +2152,7 @@
 		73A91A4F2ADC64DE0059C423 /* StuffitTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = StuffitTests.m; sourceTree = "<group>"; };
 		73A91A552ADC64EB0059C423 /* StuffitFixtures */ = {isa = PBXFileReference; lastKnownFileType = folder; path = StuffitFixtures; sourceTree = "<group>"; };
 		73B1C2002B4A100100ABCDEF /* XADRegexTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XADRegexTests.m; sourceTree = "<group>"; };
+		73B1C2022B4A100200ABCDEF /* XADPathTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XADPathTests.m; sourceTree = "<group>"; };
 		73DA3465206B6BF1006ADB42 /* XADMasterTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = XADMasterTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		73DA3467206B6BF1006ADB42 /* XADPlatformOSXTests.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = XADPlatformOSXTests.m; sourceTree = "<group>"; };
 		73DA3469206B6BF1006ADB42 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -3291,6 +3293,7 @@
 				7378D98A21CCD04000A4B11F /* CRCCalculationTests.m */,
 				73F0AA6302D14A5300A1B2C3 /* EndianConversionTests.m */,
 				73B1C2002B4A100100ABCDEF /* XADRegexTests.m */,
+				73B1C2022B4A100200ABCDEF /* XADPathTests.m */,
 				E46E6295225DC2DE00D44E0A /* XADSFXDetectionParserTests.m */,
 				C4C3241727AC25E9007919DB /* XADZippedBzip2LeakTests.m */,
 				C4C3241927AC2655007919DB /* eicar.bz */,
@@ -4793,6 +4796,7 @@
 				7378D98B21CCD04000A4B11F /* CRCCalculationTests.m in Sources */,
 				73F0AA6402D14A5300A1B2C3 /* EndianConversionTests.m in Sources */,
 				73B1C2012B4A100100ABCDEF /* XADRegexTests.m in Sources */,
+				73B1C2032B4A100200ABCDEF /* XADPathTests.m in Sources */,
 				73A91A542ADC64DE0059C423 /* StuffitTests.m in Sources */,
 				73032E6C2626D3DD000C2751 /* XADWARCParserTests.m in Sources */,
 				73DA3468206B6BF1006ADB42 /* XADPlatformOSXTests.m in Sources */,
